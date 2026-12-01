@@ -12,6 +12,7 @@ import { Observable } from 'rxjs';
 import { AngularFirestore } from '@angular/fire/firestore';
 import { MyNotifications, Profile, MyPinnedCourses, StudentsInPinnedCourse } from 'src/app/Models/Profile';
 import {DataSharingService} from '../../services/DataService/data-sharing.service';
+import { trackPendoEvent } from '../../Utils/pendo-track';
 
 // So, there is no auth gaurd on this page, So, has to call the data
 @Component({
@@ -34,6 +35,8 @@ export class CourseDetailsComponent implements OnInit {
   profile:Profile = new Profile();
   DocumentTypeOptions: string[] = [ 'Quiz 1', 'Quiz 2', 'Midsem', 'Endsem', ' Assignments', 'Surprise Quiz', 'Project', 'Other'];
   course: Course = new Course();
+  uploadedFileType = '';
+  uploadedFileSize = 0;
   
 
 
@@ -63,6 +66,8 @@ export class CourseDetailsComponent implements OnInit {
       
       this.firebaseService.getCourseDetailsById(this.courseId).subscribe((data: Course) => {
         if (data === undefined) {
+          // Track Event: requested course ID is missing from the catalog
+          trackPendoEvent('course_not_found', { requested_course_id: this.courseId });
           // Course is not Available in database
           alert(' Course is not Available in database .. email@ dhruvgajwa008@gmail.com to add the course!');
           this.router.navigate(['home'] );
@@ -276,9 +281,16 @@ export class CourseDetailsComponent implements OnInit {
             question.askedByRollNo = auth.email.slice(0, 8);
             question.at = at;
             console.log(question);
+            const existingQuestionCount = this.course.fAQs ? this.course.fAQs.length : 0;
 
             this.firebaseService.AskAQuestion(this.Que,
               auth.displayName, auth.email.slice(0, 8), this.courseId ).then( _ => {
+                // Track Event: question saved to the course
+                trackPendoEvent('course_question_asked', {
+                  courseId: this.courseId,
+                  question_length: question.question.length,
+                  existing_question_count: existingQuestionCount
+                });
                 this.Que = '';
                 this.course.fAQs.unshift(question);
               });
@@ -318,8 +330,17 @@ export class CourseDetailsComponent implements OnInit {
         this.AnswerToOpenQuestion.fromRollNo = auth.email.slice(0, 8);
         this.AnswerToOpenQuestion.fromFid = this.myFId;
         console.log(this.AnswerToOpenQuestion);
+        const answerLength = this.AnswerToOpenQuestion.answer.length;
+        const priorAnswerCount = this.OpenedQuestion.answers ? this.OpenedQuestion.answers.length : 0;
         this.firebaseService.AnswerAQuestion(this.AnswerToOpenQuestion, this.OpenedQuestion.fId,
           this.courseId).then(_ => {
+            // Track Event: answer saved for the opened question
+            trackPendoEvent('course_question_answered', {
+              courseId: this.courseId,
+              questionFId: this.OpenedQuestion.fId,
+              answer_length: answerLength,
+              prior_answer_count: priorAnswerCount
+            });
             this.course.fAQs.forEach((faq: FAQ) => {
               if (faq.fId === this.OpenedQuestion.fId) {
                 faq.answers.unshift(this.AnswerToOpenQuestion);
@@ -383,6 +404,13 @@ export class CourseDetailsComponent implements OnInit {
           this.uploadContent.fId = this.afs.createId();
           this.firebaseService.UploadContent(this.uploadContent, this.courseId).then( _ => { 
             // content has been uploaded!
+            // Track Event: file reached storage and the content record was saved
+            trackPendoEvent('study_material_uploaded', {
+              courseId: this.courseId,
+              documentType: this.uploadContent.documentType,
+              file_type: this.uploadedFileType,
+              file_size_bytes: this.uploadedFileSize
+            });
             // now send a async request to send notification to all the 
             // peopl who have upinned this course
 
@@ -426,6 +454,8 @@ export class CourseDetailsComponent implements OnInit {
       console.log('Started Uploadeing');
       // The File object
       const file = event.item(0);
+      this.uploadedFileType = file.type || 'unknown';
+      this.uploadedFileSize = file.size;
 
       // The storage path
       const path = `test/${new Date().getTime()}_${file.name}`;
@@ -469,6 +499,8 @@ export class CourseDetailsComponent implements OnInit {
       r.fId = this.afs.createId();
       this.firebaseService.ReviewCourse(this.courseId, r).then(_ => {
         this.course.reviews.unshift(r);
+        // Track Event: course review saved
+        trackPendoEvent('course_review_submitted', { courseId: this.courseId, review_length: r.review.length });
         this.review = '';
         this.firebaseService.AddToMyReviews(r, this.myFId) ;
       });
@@ -610,6 +642,13 @@ export class CourseDetailsComponent implements OnInit {
 
           this.firebaseService.savePinnedCourses(this.myFId,pc).then(()=> {
             this.profile.myPinnedCourses.unshift(pc);
+            // Track Event: course pinned from the course page
+            trackPendoEvent('course_pin_changed', {
+              courseId: pc.id,
+              action: 'pin',
+              source: 'course_page',
+              pinned_course_count: this.profile.myPinnedCourses.length
+            });
             console.log('this course is added to pinned courses!');
             // also, check here if the innerhtml automatically gets converted to new status
             document.getElementById('coursePinButton').innerText = `Unpin`;
@@ -635,6 +674,13 @@ export class CourseDetailsComponent implements OnInit {
           // get this pinned course array
          
           this.firebaseService.removeCourseFromMyPinnedCourses(this.myFId,pinnedCourse).then( () => {
+            // Track Event: course unpinned from the course page
+            trackPendoEvent('course_pin_changed', {
+              courseId: pinnedCourse.id,
+              action: 'unpin',
+              source: 'course_page',
+              pinned_course_count: this.profile.myPinnedCourses.filter(c => c.id !== pinnedCourse.id).length
+            });
             document.getElementById('coursePinButton').innerText = `Pin`;
             // remove me from my pinned Courses
             this.firebaseService.removeMyStudentObjectAfterIunpinACourse(pinnedCourse.id, this.myFId).then( () => {

@@ -5,6 +5,7 @@ import { Profile, MyPinnedCourses, StudentsInPinnedCourse, MySkills, SKILLS , St
 import { Content, Review, Course } from 'src/app/Models/Course';
 import {LoadingBarService} from '@ngx-loading-bar/core';
 import { Router} from '@angular/router';
+import { trackPendoEvent } from '../../Utils/pendo-track';
 
 @Component({
   selector: 'app-myprofile',
@@ -202,6 +203,13 @@ export class MyprofileComponent implements OnInit {
         // here update to backend
         this.firebaseService.savePinnedCourses(this.myFId,pc).then(()=> {
           this.profile.myPinnedCourses.unshift(pc);
+          // Track Event: course pinned from the My profile autocomplete
+          trackPendoEvent('course_pin_changed', {
+            courseId: pc.id,
+            action: 'pin',
+            source: 'my_profile',
+            pinned_course_count: this.profile.myPinnedCourses.length
+          });
           // now add myprofile to skill subset
           this.firebaseService.AddStudentReferenceInPinnedCourse(studentInPinnedCourse,pc.id)
         });
@@ -293,6 +301,13 @@ export class MyprofileComponent implements OnInit {
         return;
       } else {
         this.firebaseService.addSkillInStudentData(mySkill, this.myFId).then(()=> {
+          // Track Event: skill saved to the profile from My profile
+          trackPendoEvent('skill_added_to_profile', {
+            skill_id: mySkill.id,
+            skill_name: mySkill.name,
+            expertiseLevel: mySkill.expertiseLevel || 'none',
+            source: 'my_profile'
+          });
           console.log('added To My Skills');
           let studentInSkill = new StudentsInSkills();
           studentInSkill.name = this.profile.name;
@@ -309,6 +324,13 @@ export class MyprofileComponent implements OnInit {
     RemoveThisPinnedCourse(e:Event ,pinnedCourse: MyPinnedCourses){
       e.stopPropagation();
       this.firebaseService.removeCourseFromMyPinnedCourses(this.myFId,pinnedCourse).then( () => {
+        // Track Event: course unpinned from My profile
+        trackPendoEvent('course_pin_changed', {
+          courseId: pinnedCourse.id,
+          action: 'unpin',
+          source: 'my_profile',
+          pinned_course_count: this.profile.myPinnedCourses.filter(c => c.id !== pinnedCourse.id).length
+        });
         // remove me from my pinned Courses
         this.firebaseService.removeMyStudentObjectAfterIunpinACourse(pinnedCourse.id, this.myFId).then( () => {
           // remove this pinned course from my object

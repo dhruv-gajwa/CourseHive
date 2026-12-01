@@ -15,6 +15,7 @@ import { PushServiceService } from '../../services/Pushservice/push-service.serv
 import { SwPush , SwUpdate} from '@angular/service-worker';
 import {DataSharingService} from '../../services/DataService/data-sharing.service';
 import { environment} from '../../../environments/environment';
+import { trackPendoEvent } from '../../Utils/pendo-track';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -193,6 +194,8 @@ Login(content: any) {
 
   this.authservice.login(this.email, this.password)
   .then((res: any) => {
+    // Track Event: sign-in attempt resolved successfully
+    trackPendoEvent('login_completed', { success: true });
     console.log('USer data is =>',res);
     this.firebaseService.getMyProfileData(this.authservice.getMyFId()).subscribe( (_doc: Profile) => {
       console.log(_doc);
@@ -228,6 +231,8 @@ Login(content: any) {
     //or to home page
     console.log(res);
   }).catch((err: any) => {
+    // Track Event: sign-in attempt failed
+    trackPendoEvent('login_completed', { success: false, error_code: (err && err.code) || 'unknown' });
     console.log(err);
     alert(err);
     //re route to login page
@@ -239,8 +244,12 @@ sendPasswordResetEmaail(content: any) {
   this.authservice.sendPasswordResetEmaail(this.email).then(_ => {
     console.log( _ );
     this.resetMessage = 'Link sent to your email address ' + this.email ;
+    // Track Event: Firebase sent the password reset email
+    trackPendoEvent('password_reset_email_sent', { success: true });
     this.modalService.open(content);
   }).catch( err => {
+    // Track Event: Firebase couldn't send the password reset email
+    trackPendoEvent('password_reset_email_sent', { success: false, error_code: (err && err.code) || 'unknown' });
     this.resetMessage = 'Cant send password reset link to  ' + this.email + ' err =>' + err ;
     console.log(err);
   });
@@ -301,6 +310,13 @@ signUpUsingEmailAndPassword() {
             myNewNotificationNumber: p.myNewNotificationNumber
           }
         });
+        // Track Event: Firebase registration, credential save, and profile creation all succeeded
+        trackPendoEvent('account_signup_completed', {
+          department: this.email.slice(0, 2),
+          admission_year: this.email.slice(2, 4),
+          programme: this.email.slice(4, 5),
+          has_phone: !!p.phone
+        });
         this.authservice.updateBAsicProfileDetails(this.image, this.name).then( _ => {
           this.authservice.sendVerificationMail(this.email).then( _ => {
 
@@ -334,6 +350,13 @@ subscribeToPush() {
           console.log(pushSubscription.getKey('p256dh'));
           this.pushService.sendpushSubscriptionObjectToServer(JSON.stringify(pushSubscription), this.authservice.getMyFId(),
           this.getTheOptionForNotificationSubcriptionObjectStorageTag()).then(res => {
+            // Track Event: browser push subscription created and saved
+            trackPendoEvent('push_notifications_subscribed', {
+              browser_name: this.getBrowserName(),
+              device_type: this.isMobile() ? 'mobile' : 'desktop',
+              subscription_tag: this.getTheOptionForNotificationSubcriptionObjectStorageTag(),
+              success: true
+            });
             console.log(res)
           });
          // window.open(`https://stackoverflow.com/questions/31328365/how-to-start-http-server-locally`);

@@ -5,6 +5,7 @@ import { SKILLS, MySkills, StudentsInSkills, Profile } from 'src/app/Models/Prof
 import { LoadingBarService } from '@ngx-loading-bar/core';
 import { DataSharingService } from '../../services/DataService/data-sharing.service';
 import {AuthService} from '../../services/auth.service';
+import { trackPendoEvent } from '../../Utils/pendo-track';
 @Component({
   selector: 'app-skill-details',
   templateUrl: './skill-details.component.html',
@@ -156,6 +157,12 @@ export class SkillDetailsComponent implements OnInit {
 
     
         this.firebaseServie.addSkillInStudentData(mySkill, this.authService.getMyFId()).then(()=> {
+          // Track Event: skill saved to the profile from the skill page
+          trackPendoEvent('skill_added_to_profile', {
+            skill_id: mySkill.id,
+            skill_name: mySkill.name,
+            source: 'skill_page'
+          });
           console.log('added To My Skills');
           document.getElementById('skillPinButton').innerText = `Unpin`;
           let studentInSkill = new StudentsInSkills();
