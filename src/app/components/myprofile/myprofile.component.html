@@ -57,13 +57,13 @@
      ><i class="fa fa-edit" style="cursor: pointer;" id="myPinnedCoursesEdit" (click)="myPinnedCoursesEditClicked()"></i></span>
 
       <span  id="myPinnedCoursesSave"  class="showPostEditClick" style="float: right;display: none;">
-       <button class="btn btn-success" (click)="SaveMyPinnedCourses()">Save</button> </span>
+       <button data-novus-id="my-profile-finish-editing-pinned-courses" class="btn btn-success" (click)="SaveMyPinnedCourses()">Save</button> </span>
 
       <div id="myPinnedCoursesSearch" class="showPostEditClick px-md-5 my-3" style="display: none;">
         <app-search  (addCourseToMyPinnedCourses)="addCourseToMyPinnedCourses($event)"></app-search>
       </div>
       <div class="row no-gutters justify-content-start">
-      <div *ngFor="let pinnedCourse of profile.myPinnedCourses"
+      <div data-novus-id="my-profile-open-pinned-course" *ngFor="let pinnedCourse of profile.myPinnedCourses"
       (click)="stopPropogation($event)"
         (click)="OpenThisCourse(pinnedCourse.id)"
        class="col pinnedCourses mx-2"
@@ -119,13 +119,13 @@
             <strong> <h4 style="color: white;">No Skills Mentioned</h4></strong>
           
           </div>
-          <div class="col" style="cursor: pointer;" (click)="mySkillsEditClicked()">
+          <div data-novus-id="my-profile-add-first-skill" class="col" style="cursor: pointer;" (click)="mySkillsEditClicked()">
             <strong style="float: right;"> <h5 style="color: white;" >Add</h5></strong>
          
           </div>
         </div> 
        </div>
-      <div *ngFor="let skills of profile.mySkills"
+      <div data-novus-id="my-profile-open-my-skill" *ngFor="let skills of profile.mySkills"
         class="pinnedCourses mx-2"
         (click)="stopPropogation($event)"
         (click)="openThisSkill(skills.id)"
@@ -173,10 +173,10 @@
                   </i></button>
               </div>
               <div class="col-4 text-right">
-                <i [matMenuTriggerFor]="menu" style="width: 40px;" class="fa  fa-ellipsis-v pointer" ></i>
+                <i data-novus-id="my-profile-open-upload-options-menu" [matMenuTriggerFor]="menu" style="width: 40px;" class="fa  fa-ellipsis-v pointer" ></i>
           
                 <mat-menu #menu="matMenu">
-                  <button (click)="DeleteContent(content)" mat-menu-item>    
+                  <button data-novus-id="my-profile-delete-my-upload" (click)="DeleteContent(content)" mat-menu-item>    
                     <span>Delete</span>
                   </button>
                 </mat-menu>
@@ -219,10 +219,10 @@
                         <div class="col text-right pointer">
                                 
                                               
-                                 <i  [matMenuTriggerFor]="menu"  class="fa  fa-ellipsis-v pointer"></i>
+                                 <i data-novus-id="my-profile-open-review-options-menu"  [matMenuTriggerFor]="menu"  class="fa  fa-ellipsis-v pointer"></i>
           
                                 <mat-menu  #menu="matMenu">
-                                  <button (click)="DeleteReview(review)"   mat-menu-item>
+                                  <button data-novus-id="my-profile-delete-my-review" (click)="DeleteReview(review)"   mat-menu-item>
                                     
                                     <span>Delete</span>
                                   </button>
@@ -241,7 +241,7 @@
 
     <mat-tab label="My Notification" *ngIf="profile.myNotifications.length > 0">
       <div style="float: right;">
-        <button class="btn btn-sm btn-secondary" (click)="cleanNotifications();">Clean Notifications</button>
+        <button data-novus-id="my-profile-clean-notifications" class="btn btn-sm btn-secondary" (click)="cleanNotifications();">Clean Notifications</button>
       </div> 
       <!-- make it lazy loading! and also add a floating number head for number of notifications!  also custom template-->
       <div style="height: 12px;">

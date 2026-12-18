@@ -13,11 +13,11 @@
                 </div>
                 <span>or use your email for registration</span> -->
                 <input type="text" [(ngModel)]="name" name="name" placeholder="Name" />
-                <input type="email"  [(ngModel)]="email" name="email" placeholder="Smail " />
+                <input data-novus-id="login-and-sign-up-enter-sign-up-smail-address" type="email"  [(ngModel)]="email" name="email" placeholder="Smail " />
                 <input type="text" [(ngModel)]="phone" name="phone" placeholder="Phone number" />
                 <input type="password"  [(ngModel)]="password" name="password" placeholder="Password" />
                 <input type="password"  [(ngModel)]="cpassword" name="cpassword" placeholder="Confirm Password" />
-                <button  (click)="SignUpClicked()" >Sign Up</button>
+                <button data-novus-id="login-and-sign-up-sign-up"  (click)="SignUpClicked()" >Sign Up</button>
             </form>
         </div>
         <div class="form-container sign-in-container">
@@ -29,10 +29,10 @@
                     <a href="#" class="social"><i class="fab fa-linkedin-in"></i></a>
                 </div>
                 <span>or use your account</span> -->
-                <input type="email"  [(ngModel)]="email" name="email" placeholder="Email" />
+                <input data-novus-id="login-and-sign-up-enter-sign-in-email" type="email"  [(ngModel)]="email" name="email" placeholder="Email" />
                 <input type="password"  [(ngModel)]="password" name="password" placeholder="Password" />
-                <a style="cursor: pointer" (click)="sendPasswordResetEmaail(passwordResetModal)">Forgot your password?</a>
-                <button  (click)="Login(myModal)">Log In</button>
+                <a data-novus-id="login-and-sign-up-request-password-reset" style="cursor: pointer" (click)="sendPasswordResetEmaail(passwordResetModal)">Forgot your password?</a>
+                <button data-novus-id="login-and-sign-up-log-in"  (click)="Login(myModal)">Log In</button>
             </form>
         </div>
         <div class="overlay-container">
@@ -59,7 +59,7 @@
     <ng-template #passwordResetModal let-modal>
             
                       <div class="modal-header">
-                       <button class="close" data-dismiss="modal" (click)="modal.dismiss('Cross click')">&times;</button>
+                       <button data-novus-id="login-and-sign-up-close-password-reset-dialog" class="close" data-dismiss="modal" (click)="modal.dismiss('Cross click')">&times;</button>
                       </div>
                       <div class="modal-body">
                                   <div class="text-center">
@@ -78,7 +78,7 @@
     <ng-template #myModal let-modal>
             
         <div class="modal-header">
-         <button class="close" data-dismiss="modal" (click)="modal.dismiss('Cross click')">&times;</button>
+         <button data-novus-id="login-and-sign-up-close-login-success-dialog-with" class="close" data-dismiss="modal" (click)="modal.dismiss('Cross click')">&times;</button>
         </div>
         <div class="modal-body">
                     <div class="text-center">
@@ -94,7 +94,7 @@
                       </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-secondary" (click)="modal.close()" data-dismiss="modal"> Close</button>
+          <button data-novus-id="login-and-sign-up-close-login-success-dialog" class="btn btn-secondary" (click)="modal.close()" data-dismiss="modal"> Close</button>
         </div>
       
     </ng-template>

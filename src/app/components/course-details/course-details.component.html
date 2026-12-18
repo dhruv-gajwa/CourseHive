@@ -1,7 +1,7 @@
 <div class="container">
         <div style="position: relative;" class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                 <h1 class="h2">{{course.id}} : {{course.name}}</h1>
-                <button (click)="pinThisCourse()" class="btn btn-success"> <i class="fa fa-thumbtack"></i> <span id="coursePinButton" ></span></button>
+                <button data-novus-id="course-page-pin-or-unpin-course" (click)="pinThisCourse()" class="btn btn-success"> <i class="fa fa-thumbtack"></i> <span id="coursePinButton" ></span></button>
             </div>
     <mat-tab-group>
         <mat-tab label="CourseContent"> 
@@ -9,7 +9,7 @@
                 <div class="row justify-content-between">
                     <div class="col-3">
                        
-                        <button (click)="OpenUploadContentModal(uploadModal)"
+                        <button data-novus-id="course-page-open-upload-dialog" (click)="OpenUploadContentModal(uploadModal)"
                         class="btn btn-secondary"><i class="fa fa-upload">
                            Upload
                        </i></button>
@@ -26,7 +26,7 @@
                                     <p class="card-text">{{content.documentType}}</p>
                                 </div>
                                 <div class="col">
-                                    <button (click)="DownloadClicked(content.documentAddress)"
+                                    <button data-novus-id="course-page-download-course-resource" (click)="DownloadClicked(content.documentAddress)"
                                      class="btn btn-light"><i class="fa fa-download">
                                         Download
                                     </i></button>
@@ -34,16 +34,16 @@
                             </div>
                             <div class="row justify-content-between mt-2">
                                 <div class="col text-left">
-                                     <i class="fa fa-arrow-up pointer"
+                                     <i data-novus-id="course-page-upvote-course-resource" class="fa fa-arrow-up pointer"
                                      (click)="UpVoteClickedContent(content)"
                                       [style.color]="IUpvotedContent(content.upVotedBy) ? '#FF6347' : '#212529'">{{content.upVotedBy.length}}</i> 
                                      <span class="ml-3">
-                                            <i class="fa fa-arrow-down pointer"
+                                            <i data-novus-id="course-page-downvote-course-resource" class="fa fa-arrow-down pointer"
                                             (click)="DownVoteClickedContent(content)"
                                             [style.color]="IDownVotedContent(content.downVotedBy) ? '#FF6347' : '#212529'">{{content.downVotedBy.length}}</i> 
                                      </span>
                                 </div>
-                                <div (click)="openProfile(content.uploadedByFId)" class="col text-right pointer">
+                                <div data-novus-id="course-page-open-resource-uploader-profile" (click)="openProfile(content.uploadedByFId)" class="col text-right pointer">
                                          {{content.uploadedByName}}(<span class="text-muted" style="font-size: small">{{content.uploadedByRollNo}}</span>) 
                                                         : {{getDate(content.uploadedAt)}}                                    
                                 </div>
@@ -66,7 +66,7 @@
                             </p>
                         </div>
                         <div class="col-md-2 align-self-end text-center" style="margin-bottom: 10px;">
-                            <button class="btn btn-success " (click)="ReviewThisCourse()"> Submit</button>
+                            <button data-novus-id="course-page-submit-course-review" class="btn btn-success " (click)="ReviewThisCourse()"> Submit</button>
                         </div>
                     </div>
             <div *ngFor="let review of course.reviews">
@@ -76,16 +76,16 @@
                         </div>
                         <div class="row justify-content-between mt-2">
                             <div class="col text-left">
-                                 <i class="fa fa-arrow-up pointer"
+                                 <i data-novus-id="course-page-upvote-review" class="fa fa-arrow-up pointer"
                                  (click)="UpVoteClicked(review)"
                                   [style.color]="IUpvoted(review.upVotedBy) ? '#FF6347' : '#212529'">{{review.upVotedBy.length}}</i> 
                                  <span class="ml-3">
-                                        <i class="fa fa-arrow-down pointer"
+                                        <i data-novus-id="course-page-downvote-review" class="fa fa-arrow-down pointer"
                                         (click)="DownVoteClicked(review)"
                                         [style.color]="IDownVoted(review.downVotedBy) ? '#FF6347' : '#212529'">{{review.downVotedBy.length}}</i> 
                                  </span>
                             </div>
-                            <div (click)="openProfile(review.fromFid)" class="col text-right pointer">
+                            <div data-novus-id="course-page-open-reviewer-profile" (click)="openProfile(review.fromFid)" class="col text-right pointer">
                                      {{review.fromName}}(<span class="text-muted" style="font-size: small">{{review.fromRollNo}}</span>) 
                                                 : {{getDate(review.at)}}
                                  
@@ -112,7 +112,7 @@
                         </p>
                     </div>
                     <div class="col-md-2 align-self-end text-center" style="margin-bottom: 10px;">
-                        <button class="btn btn-success " (click)="AskAQuestionClicked()"> Submit</button>
+                        <button data-novus-id="course-page-submit-question" class="btn btn-success " (click)="AskAQuestionClicked()"> Submit</button>
                     </div>
                 </div>
                 
@@ -121,15 +121,15 @@
                             <p class="card-text">{{question.question}}</p>
                         </div>
                         <div class="row justify-content-between mt-2">
-                            <div (click)="ReadAnswer(question)" class="col text-left text-primary pointer" 
+                            <div data-novus-id="course-page-read-answers" (click)="ReadAnswer(question)" class="col text-left text-primary pointer" 
                             style="font-weight:500 "  >
                                  {{getAnswerText(question)}}
                             </div>
-                            <div (click)="AnswerCLicked(answerModal,question)" class="col text-left text-primary pointer" 
+                            <div data-novus-id="course-page-open-answer-dialog" (click)="AnswerCLicked(answerModal,question)" class="col text-left text-primary pointer" 
                             style="font-weight:500 " >
                                  Answer
                             </div>
-                            <div (click)="openProfile(question.askedByFid)" class="col text-right pointer">
+                            <div data-novus-id="course-page-open-question-asker-profile" (click)="openProfile(question.askedByFid)" class="col text-right pointer">
                                      {{question.askedByName}}(<span class="text-muted" style="font-size: small">{{question.askedByRollNo}}</span>) 
                                                     : {{getDate(question.at)}}
                                  
@@ -143,16 +143,16 @@
                                         <p class="card-text">{{answer.answer}}</p>
                                 </div>
                                 <div class="row justify-content-between mt-2">
-                                        <div (click)="openProfile(answer.fromFid)" class="col text-right pointer">
+                                        <div data-novus-id="course-page-open-answer-author-profile" (click)="openProfile(answer.fromFid)" class="col text-right pointer">
                                                  {{answer.fromName}}(<span class="text-muted" style="font-size: small">{{answer.fromRollNo}}</span>)
                                                                 : {{getDate(answer.at)}}
                                              
                                         </div>
                                         <div *ngIf="answer.fromFid === myFId" class="col-1 text-right">
-                                            <i [matMenuTriggerFor]="menu"  class="fa  fa-ellipsis-v pointer" ></i>
+                                            <i data-novus-id="course-page-open-answer-options-menu" [matMenuTriggerFor]="menu"  class="fa  fa-ellipsis-v pointer" ></i>
                                       
                                             <mat-menu #menu="matMenu">
-                                              <button (click)="DeleteContent(answer, question)" mat-menu-item>
+                                              <button data-novus-id="course-page-delete-my-answer" (click)="DeleteContent(answer, question)" mat-menu-item>
                                                 
                                                 <span>Delete</span>
                                               </button>
@@ -253,7 +253,7 @@
 <ng-template #answerModal let-modal>
 		
         <div class="modal-header">
-         <button class="close" data-dismiss="modal" (click)="modal.dismiss('Cross click')">&times;</button>
+         <button data-novus-id="course-page-close-answer-dialog" class="close" data-dismiss="modal" (click)="modal.dismiss('Cross click')">&times;</button>
         </div>
         <div class="modal-body">
               <div class="text-center">
@@ -271,7 +271,7 @@
                         </p>
                     </div>
                     <div class="col-md-2 align-self-end text-center">
-                        <button class="btn btn-success " (click)="AnswerSubmit()"> Submit</button>
+                        <button data-novus-id="course-page-submit-answer" class="btn btn-success " (click)="AnswerSubmit()"> Submit</button>
                     </div>
                 </div>
             
@@ -284,7 +284,7 @@
       <ng-template #uploadModal let-modal>
 		
             <div class="modal-header">
-             <button class="close" data-dismiss="modal" (click)="modal.dismiss('Cross click')">&times;</button>
+             <button data-novus-id="course-page-close-upload-dialog" class="close" data-dismiss="modal" (click)="modal.dismiss('Cross click')">&times;</button>
             </div>
             <div class="modal-body">
                <div class="row mt-5 no-gutters justify-content-between">
@@ -334,7 +334,7 @@
                         Upload File
                     </div>
                     <div class="col">
-                            <input type="file" 
+                            <input data-novus-id="course-page-choose-file-to-upload" type="file" 
                             (change)="startUpload($event.target.files)">
                     </div>
                 </div>
@@ -357,7 +357,7 @@
                         </div>
                       
                 </div>
-                <button *ngIf="isImageUploaded" class="btn btn-primary" (click)="UploadContentClicked()"> Submit</button>
+                <button data-novus-id="course-page-submit-course-resource" *ngIf="isImageUploaded" class="btn btn-primary" (click)="UploadContentClicked()"> Submit</button>
             </div>
     
           

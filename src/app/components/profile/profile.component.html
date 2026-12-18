@@ -86,11 +86,11 @@
                       <p class="card-text">{{content.courseId}} | {{content.courseName}} | {{content.documentType}}</p>
                       <div class="row">
                         <div class="col text-left">
-                          <i class="fa fa-arrow-up pointer"
+                          <i data-novus-id="student-profile-upvote-student-s-resource" class="fa fa-arrow-up pointer"
                           (click)="UpVoteClickedContent(content)"
                            [style.color]="IUpvotedContent(content.upVotedBy) ? '#FF6347' : '#212529'">{{content.upVotedBy.length}}</i> 
                           <span class="ml-3">
-                                 <i class="fa fa-arrow-down pointer"
+                                 <i data-novus-id="student-profile-downvote-student-s-resource" class="fa fa-arrow-down pointer"
                                  (click)="DownVoteClickedContent(content)"
                                  [style.color]="IDownVotedContent(content.downVotedBy) ? '#FF6347' : '#212529'">{{content.downVotedBy.length}}</i> 
                           </span>
@@ -99,7 +99,7 @@
     
                   </div>
                   <div class="col-4">
-                      <button (click)="DownloadClicked(content.documentAddress)"
+                      <button data-novus-id="student-profile-download-student-s-resource" (click)="DownloadClicked(content.documentAddress)"
                        class="btn btn-light"><i class="fa fa-download">
                           Download
                       </i></button>

@@ -31,7 +31,7 @@
               </span>
               </a>
           </li>
-          <li style="cursor: pointer;" [matMenuTriggerFor]="profleMenu"  *ngIf="isLoggedIn" class="nav-item">
+          <li data-novus-id="global-open-account-menu" style="cursor: pointer;" [matMenuTriggerFor]="profleMenu"  *ngIf="isLoggedIn" class="nav-item">
             <a   class="nav-link">
               <span class="hideOnBig"><i class="fa fa-user-circle"></i></span>
               <span class="hideOnSmall">
@@ -44,8 +44,8 @@
         
           
           <mat-menu #profleMenu="matMenu">
-            <button routerLink="/myprofile" mat-menu-item>Profile</button>
-            <button *ngIf="isLoggedIn" (click)="OnLogoutCLick()" mat-menu-item>Logout</button>
+            <button data-novus-id="global-open-my-profile-from-account-menu" routerLink="/myprofile" mat-menu-item>Profile</button>
+            <button data-novus-id="global-log-out" *ngIf="isLoggedIn" (click)="OnLogoutCLick()" mat-menu-item>Logout</button>
            
           </mat-menu>
           
