@@ -13,6 +13,10 @@ import { AngularFirestore } from '@angular/fire/firestore';
 import { MyNotifications, Profile, MyPinnedCourses, StudentsInPinnedCourse } from 'src/app/Models/Profile';
 import {DataSharingService} from '../../services/DataService/data-sharing.service';
 
+// Pendo: resources already reported as "Pinned-course students notified".
+// Module level so the guard survives navigation, because the follower list subscription can emit more than once.
+const notifiedResourceIds = new Set<string>();
+
 // So, there is no auth gaurd on this page, So, has to call the data
 @Component({
   selector: 'app-course-details',
@@ -279,6 +283,11 @@ export class CourseDetailsComponent implements OnInit {
 
             this.firebaseService.AskAQuestion(this.Que,
               auth.displayName, auth.email.slice(0, 8), this.courseId ).then( _ => {
+                // Pendo: a question was saved to the course FAQ
+                pendo.track('Question posted', {
+                  course_id: this.courseId,
+                  question_length: question.question.length
+                });
                 this.Que = '';
                 this.course.fAQs.unshift(question);
               });
@@ -320,6 +329,12 @@ export class CourseDetailsComponent implements OnInit {
         console.log(this.AnswerToOpenQuestion);
         this.firebaseService.AnswerAQuestion(this.AnswerToOpenQuestion, this.OpenedQuestion.fId,
           this.courseId).then(_ => {
+            // Pendo: an answer was saved under a course question
+            pendo.track('Answer posted', {
+              course_id: this.courseId,
+              question_id: this.OpenedQuestion.fId,
+              answer_length: this.AnswerToOpenQuestion.answer.length
+            });
             this.course.fAQs.forEach((faq: FAQ) => {
               if (faq.fId === this.OpenedQuestion.fId) {
                 faq.answers.unshift(this.AnswerToOpenQuestion);
@@ -382,6 +397,9 @@ export class CourseDetailsComponent implements OnInit {
           this.uploadContent.documentAddress = s;
           this.uploadContent.fId = this.afs.createId();
           this.firebaseService.UploadContent(this.uploadContent, this.courseId).then( _ => { 
+            const uploadedCourseId = this.courseId;
+            const uploadedContentId = this.uploadContent.fId;
+            const uploadedDocumentType = (this.uploadContent.documentType || '').slice(0, 100);
             // content has been uploaded!
             // now send a async request to send notification to all the 
             // peopl who have upinned this course
@@ -402,6 +420,15 @@ export class CourseDetailsComponent implements OnInit {
               allList.forEach(student => {
                 this.firebaseService.addNotificationToStudent(student['studentFID'], notification);
               });
+              // Pendo: students who pinned this course got an in-app notification about the new resource
+              if (allList.length > 0 && !notifiedResourceIds.has(uploadedContentId)) {
+                notifiedResourceIds.add(uploadedContentId);
+                pendo.track('Pinned-course students notified', {
+                  course_id: uploadedCourseId,
+                  content_id: uploadedContentId,
+                  students_notified: allList.length
+                });
+              }
               
             })
             this.isImageUploaded = false;
@@ -410,7 +437,14 @@ export class CourseDetailsComponent implements OnInit {
             this.course.contents.unshift(this.uploadContent);
 
             // Adding to myUploads
-            this.firebaseService.AddToMyUploads(this.uploadContent, this.myFId);
+            this.firebaseService.AddToMyUploads(this.uploadContent, this.myFId).then(() => {
+              // Pendo: the resource is saved to the course and added to the uploader profile
+              pendo.track('Course resource uploaded', {
+                course_id: uploadedCourseId,
+                content_id: uploadedContentId,
+                document_type: uploadedDocumentType
+              });
+            });
             });
         });
       } else {
@@ -468,6 +502,11 @@ export class CourseDetailsComponent implements OnInit {
       r.fromFid = this.myFId;
       r.fId = this.afs.createId();
       this.firebaseService.ReviewCourse(this.courseId, r).then(_ => {
+        // Pendo: a review was saved to the course
+        pendo.track('Course review posted', {
+          course_id: r.courseId,
+          review_length: r.review.length
+        });
         this.course.reviews.unshift(r);
         this.review = '';
         this.firebaseService.AddToMyReviews(r, this.myFId) ;
@@ -567,6 +606,11 @@ export class CourseDetailsComponent implements OnInit {
 
       DeleteContent(answer: Answer, question: FAQ) {
         this.firebaseService.deleteAnswer(answer, this.courseId, question.fId, answer.fId).then( _ => {
+          // Pendo: the student removed their own answer
+          pendo.track('Answer deleted', {
+            course_id: this.courseId,
+            question_id: question.fId
+          });
          let questionIndex = this.course.fAQs.indexOf(question);
          let ansewerIndex =  this.course.fAQs[questionIndex].answers.indexOf(answer);
           this.course.fAQs[questionIndex].answers.splice(ansewerIndex,1);
@@ -614,7 +658,13 @@ export class CourseDetailsComponent implements OnInit {
             // also, check here if the innerhtml automatically gets converted to new status
             document.getElementById('coursePinButton').innerText = `Unpin`;
             // now add myprofile to skill subset
-            this.firebaseService.AddStudentReferenceInPinnedCourse(studentInPinnedCourse,pc.id)
+            this.firebaseService.AddStudentReferenceInPinnedCourse(studentInPinnedCourse, pc.id).then(() => {
+              // Pendo: the course is in the pinned courses list and its follower list
+              pendo.track('Course pinned', {
+                course_id: pc.id,
+                course_name: pc.name
+              });
+            });
           });
 
         } else {

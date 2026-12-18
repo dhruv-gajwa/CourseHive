@@ -208,6 +208,10 @@ Login(content: any) {
           myNewNotificationNumber: _doc.myNewNotificationNumber
         }
       });
+      // Pendo: the student signed in with email and password
+      pendo.track('Logged in', {
+        login_method: 'email_password'
+      });
     });
 
 
@@ -238,6 +242,8 @@ Login(content: any) {
 sendPasswordResetEmaail(content: any) {
   this.authservice.sendPasswordResetEmaail(this.email).then(_ => {
     console.log( _ );
+    // Pendo: Firebase accepted the password reset request and sent the email
+    pendo.track('Password reset email sent');
     this.resetMessage = 'Link sent to your email address ' + this.email ;
     this.modalService.open(content);
   }).catch( err => {
@@ -301,8 +307,13 @@ signUpUsingEmailAndPassword() {
             myNewNotificationNumber: p.myNewNotificationNumber
           }
         });
+        // Pendo: the new student account and profile were saved
+        pendo.track('Account created', {
+          signup_method: 'email_password',
+          department: p.rollNo.slice(0, 2).toUpperCase()
+        });
         this.authservice.updateBAsicProfileDetails(this.image, this.name).then( _ => {
-          this.authservice.sendVerificationMail(this.email).then( _ => {
+          this.authservice.sendVerificationMail(this.email, 'sign_up').then( () => {
 
             this.router.navigate(['/home']);
           });

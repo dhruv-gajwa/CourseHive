@@ -36,8 +36,13 @@ export class AuthService {
    }
 
 
-   sendVerificationMail(email: string) {
-     return this.afAuth.auth.currentUser.sendEmailVerification();
+   sendVerificationMail(email: string, trigger = 'request') {
+     return this.afAuth.auth.currentUser.sendEmailVerification().then(() => {
+       // Pendo: a verification email was sent at sign-up or on request
+       pendo.track('Verification email sent', {
+         trigger
+       });
+     });
    }
 
    // get Auth

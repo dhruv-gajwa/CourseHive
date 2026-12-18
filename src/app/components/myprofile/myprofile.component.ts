@@ -95,12 +95,21 @@ export class MyprofileComponent implements OnInit {
   DeleteReview(review: Review) {
     this.firebaseService.deleteReview( review, this.myFId).then( _ => {
       this.profile.myReviews.splice(this.profile.myReviews.indexOf(review), 1);
+      // Pendo: the student deleted one of their reviews
+      pendo.track('Review deleted', {
+        course_id: review.courseId
+      });
     });
   }
 
   DeleteContent(content: Content) {
     this.firebaseService.deleteContent( content, this.myFId).then( _ => {
       this.profile.myUploads.splice(this.profile.myUploads.indexOf(content), 1);
+      // Pendo: the student deleted one of their resources from the course and profile
+      pendo.track('Upload deleted', {
+        course_id: content.courseId,
+        document_type: (content.documentType || '').slice(0, 100)
+      });
     });
   }
 
@@ -232,6 +241,12 @@ export class MyprofileComponent implements OnInit {
       this.firebaseService.removeSkillFromMySkills(this.myFId,skill).then( () => {
         // remove me from my pinned Courses
         this.firebaseService.removeMyStudentObjectAfterIRemoveASkill(this.myFId, skill.id).then( () => {
+          // Pendo: the skill was removed from the profile and from the skill student list
+          pendo.track('Skill removed from profile', {
+            skill_id: skill.id,
+            skill_name: skill.name,
+            expertise_level: skill.expertiseLevel
+          });
           // remove this pinned course from my object
           try {
             this.profile.mySkills.splice(this.profile.mySkills.indexOf(skill,1));
@@ -311,6 +326,11 @@ export class MyprofileComponent implements OnInit {
       this.firebaseService.removeCourseFromMyPinnedCourses(this.myFId,pinnedCourse).then( () => {
         // remove me from my pinned Courses
         this.firebaseService.removeMyStudentObjectAfterIunpinACourse(pinnedCourse.id, this.myFId).then( () => {
+          // Pendo: the course was unpinned from the profile and its follower list
+          pendo.track('Pinned course removed', {
+            course_id: pinnedCourse.id,
+            course_name: pinnedCourse.name
+          });
           // remove this pinned course from my object
           try {
             this.profile.myPinnedCourses.splice(this.profile.myPinnedCourses.indexOf(pinnedCourse,1));
@@ -337,8 +357,14 @@ export class MyprofileComponent implements OnInit {
     }
 
     cleanNotifications(){
+      const clearedCount = this.profile.myNotifications.length;
       this.profile.myNotifications = [];
-      this.firebaseService.cleanNotifications(this.myFId);
+      this.firebaseService.cleanNotifications(this.myFId).then(() => {
+        // Pendo: the student cleared all notifications
+        pendo.track('Notifications cleared', {
+          notification_count: clearedCount
+        });
+      });
     }
     checkGettingAllStudentsPinnedThisCOurse(){
       this.firebaseService.getAllStudentPinnedThisCourse('EE1101').subscribe(res => {

@@ -35,13 +35,35 @@ export class FirebaseService {
 
 
 
+  // Pendo: an upvote or downvote on a course review was saved
+  private trackReviewVote(courseId: string, reviewId: string, voteType: string, voteAction: string) {
+    pendo.track('Review vote recorded', {
+      course_id: courseId,
+      review_id: reviewId,
+      vote_type: voteType,
+      vote_action: voteAction
+    });
+  }
+
+  // Pendo: an upvote or downvote on a study resource was saved
+  private trackResourceVote(courseId: string, contentId: string, voteType: string, voteAction: string) {
+    pendo.track('Resource vote recorded', {
+      course_id: courseId,
+      content_id: contentId,
+      vote_type: voteType,
+      vote_action: voteAction
+    });
+  }
+
   // Reviews
   reverseUpVote(courseId: string, reviewId: string, myFId: string, fromFId: string) {
     this.afs.collection('Courses').doc(courseId).collection('reviews').doc(reviewId).update(
       {
         upVotedBy: firestore.FieldValue.arrayRemove(myFId)
       }
-    );
+    ).then( _ => {
+      this.trackReviewVote(courseId, reviewId, 'upvote', 'removed');
+    });
 
     this.afs.collection('Profiles').doc(fromFId).collection('myReviews').doc(reviewId).update(
       {
@@ -59,6 +81,7 @@ export class FirebaseService {
         upVotedBy: firestore.FieldValue.arrayUnion(myFId)
       }
     ).then( _ => {
+      this.trackReviewVote(courseId, reviewId, 'upvote', 'switched');
       this.afs.collection('Courses').doc(courseId).collection('reviews').doc(reviewId).update(
         {
           downVotedBy: firestore.FieldValue.arrayRemove(myFId)
@@ -84,7 +107,9 @@ export class FirebaseService {
       {
         upVotedBy: firestore.FieldValue.arrayUnion(myFId)
       }
-    );
+    ).then( _ => {
+      this.trackReviewVote(courseId, reviewId, 'upvote', 'added');
+    });
     this.afs.collection('Profiles').doc(fromFId).collection('myReviews').doc(reviewId).update(
       {
         upVotedBy: firestore.FieldValue.arrayUnion(myFId)
@@ -101,7 +126,9 @@ export class FirebaseService {
       {
         downVotedBy: firestore.FieldValue.arrayRemove(myFId)
       }
-    );
+    ).then( _ => {
+      this.trackReviewVote(courseId, reviewId, 'downvote', 'removed');
+    });
 
     this.afs.collection('Profiles').doc(fromFId).collection('myReviews').doc(reviewId).update(
       {
@@ -116,6 +143,7 @@ export class FirebaseService {
         downVotedBy: firestore.FieldValue.arrayUnion(myFId)
       }
     ).then( _ => {
+      this.trackReviewVote(courseId, reviewId, 'downvote', 'switched');
       this.afs.collection('Courses').doc(courseId).collection('reviews').doc(reviewId).update(
         {
          upVotedBy: firestore.FieldValue.arrayRemove(myFId)
@@ -142,7 +170,9 @@ export class FirebaseService {
       {
         downVotedBy: firestore.FieldValue.arrayUnion(myFId)
       }
-    );
+    ).then( _ => {
+      this.trackReviewVote(courseId, reviewId, 'downvote', 'added');
+    });
     this.afs.collection('Profiles').doc(fromFId).collection('myReviews').doc(reviewId).update(
       {
         downVotedBy: firestore.FieldValue.arrayUnion(myFId)
@@ -200,7 +230,9 @@ export class FirebaseService {
       {
         upVotedBy: firestore.FieldValue.arrayRemove(myFId)
       }
-    );
+    ).then( _ => {
+      this.trackResourceVote(courseId, contentId, 'upvote', 'removed');
+    });
 
     this.afs.collection('Profiles').doc(fromFId).collection('myUploads').doc(contentId).update(
       {
@@ -215,6 +247,7 @@ export class FirebaseService {
         upVotedBy: firestore.FieldValue.arrayUnion(myFId)
       }
     ).then( _ => {
+      this.trackResourceVote(courseId, contentId, 'upvote', 'switched');
       this.afs.collection('Courses').doc(courseId).collection('contents').doc(contentId).update(
         {
           downVotedBy: firestore.FieldValue.arrayRemove(myFId)
@@ -241,7 +274,9 @@ export class FirebaseService {
       {
         upVotedBy: firestore.FieldValue.arrayUnion(myFId)
       }
-    );
+    ).then( _ => {
+      this.trackResourceVote(courseId, contentId, 'upvote', 'added');
+    });
 
     this.afs.collection('Profiles').doc(fromFId).collection('myUploads').doc(contentId).update(
       {
@@ -259,7 +294,9 @@ export class FirebaseService {
       {
         downVotedBy: firestore.FieldValue.arrayRemove(myFId)
       }
-    );
+    ).then( _ => {
+      this.trackResourceVote(courseId, contentId, 'downvote', 'removed');
+    });
 
     this.afs.collection('Profiles').doc(fromFId).collection('myUploads').doc(contentId).update(
       {
@@ -274,6 +311,7 @@ export class FirebaseService {
         downVotedBy: firestore.FieldValue.arrayUnion(myFId)
       }
     ).then( _ => {
+      this.trackResourceVote(courseId, contentId, 'downvote', 'switched');
       this.afs.collection('Courses').doc(courseId).collection('contents').doc(contentId).update(
         {
          upVotedBy: firestore.FieldValue.arrayRemove(myFId)
@@ -299,7 +337,9 @@ export class FirebaseService {
       {
         downVotedBy: firestore.FieldValue.arrayUnion(myFId)
       }
-    );
+    ).then( _ => {
+      this.trackResourceVote(courseId, contentId, 'downvote', 'added');
+    });
     this.afs.collection('Profiles').doc(fromFId).collection('myUploads').doc(contentId).update(
       {
         downVotedBy: firestore.FieldValue.arrayUnion(myFId)
@@ -336,7 +376,7 @@ export class FirebaseService {
   }
 
   AddToMyUploads(content: Content, myFid: string) {
-    this.afs.collection('Profiles').doc(myFid).collection('myUploads').doc(content.fId)
+    return this.afs.collection('Profiles').doc(myFid).collection('myUploads').doc(content.fId)
     .set(Object.assign({}, content));
   }
 
@@ -373,7 +413,13 @@ export class FirebaseService {
   setNewSkill(skill: SKILLS) {
    skill.id = this.db.createPushId();
     return this.db.list<SKILLS>('skills').set(skill.id, Object.assign({},skill)).then(_ => {
-      this.db.list('Skills').set(skill.id, Object.assign({},skill))
+      this.db.list('Skills').set(skill.id, Object.assign({}, skill)).then(() => {
+        // Pendo: a new skill was added to the skill catalog
+        pendo.track('Skill created', {
+          skill_id: skill.id,
+          skill_name: skill.name
+        });
+      });
     });
   }
 
@@ -386,7 +432,13 @@ export class FirebaseService {
   }
   // not tested
   addStudentToSkill(student: StudentsInSkills,skillID: string){
-    return this.db.list<StudentsInSkills>(`Skills/${skillID}/students`).set(student.studentFId, Object.assign({},student));
+    return this.db.list<StudentsInSkills>(`Skills/${skillID}/students`).set(student.studentFId, Object.assign({}, student))
+    .then(() => {
+      // Pendo: the skill is on the student profile and the student joined the skill list
+      pendo.track('Skill added to profile', {
+        skill_id: skillID
+      });
+    });
 
 
   }
@@ -436,7 +488,7 @@ export class FirebaseService {
   }
 
   cleanNotifications(studentFID: string) {
-    this.afs.collection('Profiles').doc(studentFID).update(
+    return this.afs.collection('Profiles').doc(studentFID).update(
       {
         myNotifications: []
       }
