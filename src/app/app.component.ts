@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { buildId } from '../pendo-build';
 
 @Component({
   selector: 'app-root',
@@ -10,6 +11,7 @@ export class AppComponent {
 
   constructor() {
     pendo.initialize({
+      buildId,
       visitor: {
         id: ''
       }
