@@ -97,9 +97,9 @@
         </div>
         
         <mat-radio-group   aria-label="Select an option">
-          <mat-radio-button name="newSkillExpertiseLevel"  class="mx-3" value="1">Beginner</mat-radio-button>
-          <mat-radio-button name="newSkillExpertiseLevel"  class="mx-3" value="2">Intermediate</mat-radio-button>
-          <mat-radio-button name="newSkillExpertiseLevel" class="mx-3"value="3">expert</mat-radio-button>
+          <mat-radio-button data-novus-id="my-profile-select-beginner-expertise" name="newSkillExpertiseLevel"  class="mx-3" value="1">Beginner</mat-radio-button>
+          <mat-radio-button data-novus-id="my-profile-select-intermediate-expertise" name="newSkillExpertiseLevel"  class="mx-3" value="2">Intermediate</mat-radio-button>
+          <mat-radio-button data-novus-id="my-profile-select-expert-expertise" name="newSkillExpertiseLevel" class="mx-3"value="3">expert</mat-radio-button>
         </mat-radio-group>
         <mat-form-field   class="example-full-width">
           <mat-label>Describe a bit about your projects so people can approach you!</mat-label>
@@ -248,7 +248,7 @@
 
       </div>
       <div *ngFor="let notification of profile.myNotifications">
-        <div class="bd-callout-warning " style="position: relative;cursor: pointer;" (click)="handleNotificationClick(notification.clickLink)">
+        <div data-novus-id="my-profile-open-notification" class="bd-callout-warning " style="position: relative;cursor: pointer;" (click)="handleNotificationClick(notification.clickLink)">
             {{notification.heading}}
             <div>
               {{notification.body}}
