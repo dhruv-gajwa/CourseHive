@@ -12,6 +12,11 @@ import { Observable } from 'rxjs';
 import { AngularFirestore } from '@angular/fire/firestore';
 import { MyNotifications, Profile, MyPinnedCourses, StudentsInPinnedCourse } from 'src/app/Models/Profile';
 import {DataSharingService} from '../../services/DataService/data-sharing.service';
+import { trackPendoEvent } from '../../Utils/pendo-track';
+
+// Resource IDs whose follower notifications were already reported to Pendo.
+// Module level so it survives component remounts and repeated list emissions.
+const notifiedResourceIds = new Set<string>();
 
 // So, there is no auth gaurd on this page, So, has to call the data
 @Component({
@@ -382,6 +387,7 @@ export class CourseDetailsComponent implements OnInit {
           this.uploadContent.documentAddress = s;
           this.uploadContent.fId = this.afs.createId();
           this.firebaseService.UploadContent(this.uploadContent, this.courseId).then( _ => { 
+            const uploadedContent = this.uploadContent;
             // content has been uploaded!
             // now send a async request to send notification to all the 
             // peopl who have upinned this course
@@ -402,6 +408,15 @@ export class CourseDetailsComponent implements OnInit {
               allList.forEach(student => {
                 this.firebaseService.addNotificationToStudent(student['studentFID'], notification);
               });
+              // Pendo track event: students who pinned the course get a notification about the new resource
+              if (allList.length > 0 && !notifiedResourceIds.has(uploadedContent.fId)) {
+                notifiedResourceIds.add(uploadedContent.fId);
+                trackPendoEvent('Course followers notified of new resource', {
+                  course_id: this.courseId,
+                  content_id: uploadedContent.fId,
+                  followers_notified: allList.length
+                });
+              }
               
             })
             this.isImageUploaded = false;
@@ -411,6 +426,13 @@ export class CourseDetailsComponent implements OnInit {
 
             // Adding to myUploads
             this.firebaseService.AddToMyUploads(this.uploadContent, this.myFId);
+            // Pendo track event: a resource is saved to the course and to the uploader profile
+            trackPendoEvent('Course resource uploaded', {
+              course_id: this.courseId,
+              content_id: uploadedContent.fId,
+              document_type: uploadedContent.documentType || '',
+              file_type: uploadedContent.fileType || ''
+            });
             });
         });
       } else {
@@ -471,6 +493,12 @@ export class CourseDetailsComponent implements OnInit {
         this.course.reviews.unshift(r);
         this.review = '';
         this.firebaseService.AddToMyReviews(r, this.myFId) ;
+        // Pendo track event: a review is saved to the course and the reviewer profile
+        trackPendoEvent('Course review posted', {
+          course_id: this.courseId,
+          review_id: r.fId,
+          review_length: r.review.length
+        });
       });
     }
 

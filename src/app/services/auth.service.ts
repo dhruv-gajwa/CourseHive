@@ -3,6 +3,7 @@ import { AngularFireAuth } from '@angular/fire/auth';
 import { auth } from 'firebase/app';
 import { Router } from '@angular/router';
 import { map } from 'rxjs/operators';
+import { trackPendoEvent } from '../Utils/pendo-track';
 interface SignUpData {
   name: string;
   email: string;
@@ -37,7 +38,10 @@ export class AuthService {
 
 
    sendVerificationMail(email: string) {
-     return this.afAuth.auth.currentUser.sendEmailVerification();
+     return this.afAuth.auth.currentUser.sendEmailVerification().then(() => {
+       // Pendo track event: an email verification link is sent after sign up or on request
+       trackPendoEvent('Verification email sent');
+     });
    }
 
    // get Auth

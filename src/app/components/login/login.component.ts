@@ -15,6 +15,7 @@ import { PushServiceService } from '../../services/Pushservice/push-service.serv
 import { SwPush , SwUpdate} from '@angular/service-worker';
 import {DataSharingService} from '../../services/DataService/data-sharing.service';
 import { environment} from '../../../environments/environment';
+import { trackPendoEvent } from '../../Utils/pendo-track';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -208,6 +209,11 @@ Login(content: any) {
           myNewNotificationNumber: _doc.myNewNotificationNumber
         }
       });
+      // Pendo track event: a student signs in successfully and their profile is identified
+      trackPendoEvent('Logged in', {
+        karma_points: _doc.karmaPoints || 0,
+        department: (_doc.rollNo || '').slice(0, 2).toUpperCase()
+      });
     });
 
 
@@ -239,6 +245,8 @@ sendPasswordResetEmaail(content: any) {
   this.authservice.sendPasswordResetEmaail(this.email).then(_ => {
     console.log( _ );
     this.resetMessage = 'Link sent to your email address ' + this.email ;
+    // Pendo track event: a password reset link is sent to the student email
+    trackPendoEvent('Password reset email sent');
     this.modalService.open(content);
   }).catch( err => {
     this.resetMessage = 'Cant send password reset link to  ' + this.email + ' err =>' + err ;
@@ -300,6 +308,13 @@ signUpUsingEmailAndPassword() {
             phone: p.phone,
             myNewNotificationNumber: p.myNewNotificationNumber
           }
+        });
+        // Pendo track event: a new account and student profile are saved after sign up
+        trackPendoEvent('Account created', {
+          department: p.rollNo.slice(0, 2).toUpperCase(),
+          admission_year: p.rollNo.slice(2, 4),
+          programme: p.rollNo.slice(4, 5).toUpperCase(),
+          has_phone: !!p.phone
         });
         this.authservice.updateBAsicProfileDetails(this.image, this.name).then( _ => {
           this.authservice.sendVerificationMail(this.email).then( _ => {
