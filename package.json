@@ -7,11 +7,11 @@
     "build": "npm run pendo:build:create && ng build && npm run pendo:build:register",
     "test": "npm run pendo:build:create && ng test",
     "lint": "ng lint",
-    "e2e": "ng e2e",
+    "e2e": "npm run pendo:build:create && ng e2e",
     "reload": "npm run pendo:build:create && ng build --prod && npm run pendo:build:register && http-server -a localhost -p 8080  -c-1 dist/CourseHive",
     "deployKardo": "npm run pendo:build:create && ng build --prod && npm run pendo:build:register && firebase deploy --only hosting",
     "pendo:build:create": "pendo build create --manifest=.pendo-build/manifest.json --output=src/pendo-build.js",
-    "pendo:build:register": "pendo build register --manifest=.pendo-build/manifest.json --apiKey=84a0da8a-fe50-4de0-842a-444c20fe589a --env=io --endpoint=https://data.pendo-mango.pendo-dev.com"
+    "pendo:build:register": "pendo build register --manifest=.pendo-build/manifest.json --apiKey=ab11ee46-30f9-4954-84b3-2bcdc128a3d2 --env=io --endpoint=https://data.pendo-mango.pendo-dev.com"
   },
   "private": true,
   "dependencies": {
